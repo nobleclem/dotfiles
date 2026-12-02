@@ -97,7 +97,11 @@ set_alias tar /usr/sfw/bin/gtar
 set_alias vi  /opt/local/bin/vim
 set_alias vi  /usr/local/bin/vim
 set_alias vi  /usr/bin/vim
-set_alias vi  `which vim`
+if [ `command -v vim` ]; then
+    set_alias vi  `which vim`
+elif [ `command -v vi` ]; then
+    set_alias vim `which vi`
+fi
 
 #set command defaults
 alias la='clear && ls -lh'
@@ -144,7 +148,7 @@ for file in $dotfiles; do
     fi
 done
 # update dotfiles
-if [ `which git` ] && [ "$dotfilesdir" != "" ] && [ -d $dotfilesdir ]; then
+if [ `command -v git` ] && [ "$dotfilesdir" != "" ] && [ -d $dotfilesdir ]; then
     currdir=$(pwd);
 
     # move to dotfiles git directory
