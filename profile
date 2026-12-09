@@ -117,15 +117,16 @@ if [ -r ~/.profile.local ] ; then
     source ~/.profile.local
 fi
 
-# change command prompt
-PS1='[\u@'"${PROMPT_HOST:-$(hostname -s)}"' \W]$(git_branch_prompt)\$ '
+# bash command prompt
+if [[ $(basename "$SHELL") == 'bash' ]]; then
+    PS1='[\u@'"${PROMPT_HOST:-$(hostname -s)}"' \W]$(type -t git_branch_prompt >/dev/null && git_branch_prompt)\$ '
+fi
 
 # zsh command prompt
 if [[ $(basename "$SHELL") == 'zsh' ]]; then
     setopt PROMPT_SUBST
 
-    PROMPT_HOST="${PROMPT_HOST:-%m}"
-    PROMPT='[%n@'${PROMPT_HOST}' %1~]$(git_branch_prompt)$ '
+    PROMPT='[%n@'"${PROMPT_HOST:-%m}"' %1~]$(type git_branch_prompt >/dev/null 2>&1 && git_branch_prompt)$ '
 fi
 
 ### CHECK AND UPDATE DOTFILES ###
