@@ -20,7 +20,12 @@ case "`uname`" in
 esac
 export TERM;
 
-stty erase 
+# interactive terminal
+if [[ $- == *i* ]] && [[ -t 0 ]]; then
+    stty erase '^?'
+    # add hostname to terminal window
+    printf '\033]0;%s\007' "$(hostname -s)"
+fi
 
 # SHELL SPECIFICS
 case "`basename $SHELL`" in
@@ -31,9 +36,6 @@ case "`basename $SHELL`" in
         set -o emacs
         ;;
 esac;
-
-# add hostname to terminal window
-echo -ne "\033]0;`hostname|cut -f1 -d\.`\007"
 
 # used for determing current git branch
 git_branch_prompt() {
@@ -79,20 +81,22 @@ function set_alias {
 set_alias tar /usr/sfw/bin/gtar
 set_alias vi `which vim`
 
-VIM_MAJOR=$(vim --version | head -1 | awk '{print $5}' | cut -d. -f1)
+if command -v vim >/dev/null 2>&1; then
+    VIM_MAJOR=$(vim --version | head -1 | awk '{print $5}' | cut -d. -f1)
 
-if (( VIM_MAJOR >= 9 )); then
-    mkdir -p ~/.vim/colors
+    if [[ "$VIM_MAJOR" =~ ^[0-9]+$ ]] && (( VIM_MAJOR >= 9 )); then
+        mkdir -p "$HOME/.vim/colors"
 
-    for file in ~/dotfiles/vim/colors/*; do
-        [[ -f "$file" ]] || continue
+        for file in "$HOME"/dotfiles/vim/colors/*; do
+            [[ -f "$file" ]] || continue
 
-        LINK="$HOME/.vim/colors/$(basename -- "$file")"
+            LINK="$HOME/.vim/colors/$(basename -- "$file")"
 
-        if [[ ! -e "$LINK" && ! -L "$LINK" ]]; then
-            ln -s "$file" "$LINK"
-        fi
-    done
+            if [[ ! -e "$LINK" && ! -L "$LINK" ]]; then
+                ln -s "$file" "$LINK"
+            fi
+        done
+    fi
 fi
 
 #set command defaults
