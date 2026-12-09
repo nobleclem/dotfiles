@@ -3,13 +3,6 @@ sourcedotfiles="profile"
 dotfiles="profile vimrc gitconfig gitignore zshrc"
 
 case "`uname`" in 
-    SunOS)
-        TERM="dtterm";
-        # setup grep as ggrep if it exists
-        if [ `which ggrep` ] ; then
-          alias grep='ggrep -s --exclude=\*.svn\*'
-        fi
-        ;;
     Darwin)
         TERM="xterm-color";
         ;;
@@ -50,16 +43,6 @@ git_branch_prompt() {
     fi
 }
 
-# change command prompt
-PS1='[\u@\h \W]$(git_branch_prompt)\$ '
-export PS1
-# zsh command prompt
-if [[ `basename $SHELL` == 'zsh' ]]; then
-    setopt PROMPT_SUBST
-fi
-PROMPT='[%n@%m %1~]$(git_branch_prompt)$ '
-export PROMPT
-
 # update PATH list
 unset PATH
 for pathDir in $HOME/builds/bin\
@@ -94,13 +77,22 @@ function set_alias {
 
 #set program aliases
 set_alias tar /usr/sfw/bin/gtar
-set_alias vi  /opt/local/bin/vim
-set_alias vi  /usr/local/bin/vim
-set_alias vi  /usr/bin/vim
-if [ -n "$(command -v vim)" ]; then
-    set_alias vi vim
-elif [ -n "$(command -v vi)" ]; then
-    set_alias vim vi
+set_alias vi `which vim`
+
+VIM_MAJOR=$(vim --version | head -1 | awk '{print $5}' | cut -d. -f1)
+
+if (( VIM_MAJOR >= 9 )); then
+    mkdir -p ~/.vim/colors
+
+    for file in ~/dotfiles/vim/colors/*; do
+        [[ -f "$file" ]] || continue
+
+        LINK="$HOME/.vim/colors/$(basename -- "$file")"
+
+        if [[ ! -e "$LINK" && ! -L "$LINK" ]]; then
+            ln -s "$file" "$LINK"
+        fi
+    done
 fi
 
 #set command defaults
@@ -112,12 +104,6 @@ BLOCKSIZE=K;	export BLOCKSIZE
 EDITOR=vim;   	export EDITOR
 PAGER=less;  	export PAGER
 COPY_EXTENDED_ATTRIBUTES_DISABLE=1;   export COPY_EXTENDED_ATTRIBUTES_DISABLE
-
-# oracle junk
-#if [ -d /u1/app/oracle/OraHome ]; then
-#    ORACLE_HOME=/u1/app/oracle/OraHome/; export ORACLE_HOME
-#    ORACLE_SID=PROD; export ORACLE_SID
-#fi
 
 ULIMIT=unlimited; export ULIMIT
 
@@ -131,6 +117,16 @@ if [ -r ~/.profile.local ] ; then
     source ~/.profile.local
 fi
 
+# change command prompt
+PS1='[\u@'"${PROMPT_HOST:-$(hostname -s)}"' \W]$(git_branch_prompt)\$ '
+
+# zsh command prompt
+if [[ $(basename "$SHELL") == 'zsh' ]]; then
+    setopt PROMPT_SUBST
+
+    PROMPT_HOST="${PROMPT_HOST:-%m}"
+    PROMPT='[%n@'${PROMPT_HOST}' %1~]$(git_branch_prompt)$ '
+fi
 
 ### CHECK AND UPDATE DOTFILES ###
 # find git repo
