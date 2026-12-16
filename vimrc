@@ -37,6 +37,7 @@ autocmd BufEnter * :syntax sync fromstart
 au BufRead,BufNewFile *.tpl set filetype=php
 au BufRead,BufNewFile *.module set filetype=php
 au BufRead,BufNewFile *.install set filetype=php
+au BufRead,BufNewFile *.blade.php set filetype=php
 
 " treat files as javascript files
 au BufRead,BufNewFile *.json set filetype=javascript
